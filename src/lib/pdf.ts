@@ -79,6 +79,9 @@ export async function parseFolder(
   if (!pdfs.length) return null
 
   const results: Array<Array<{ p: number; t: string }> | null> = new Array(pdfs.length).fill(null)
+  // 记下每个失败的文件和原因 —— 只报「跳过 N 个」等于没说，
+  // 用户真正要知道的是「哪一本、为什么」
+  const failures: Array<{ name: string; reason: string }> = []
   const concurrency = Math.min(3, Math.max(1, ((navigator.hardwareConcurrency || 4) | 0) - 1))
   let done = 0
   let next = 0
@@ -92,6 +95,12 @@ export async function parseFolder(
         results[i] = await parseOne(pdfjs, pdfs[i])
       } catch (e) {
         console.warn('解析失败', pdfs[i].name, e)
+        const msg = ((e as Error)?.message || String(e) || '').toLowerCase()
+        let reason = '文件损坏或格式不受支持'
+        if (msg.includes('password')) reason = '需要密码，已跳过'
+        else if (msg.includes('invalid pdf')) reason = '不是有效的 PDF'
+        else if (msg.includes('cmap')) reason = '缺少字符映射表'
+        failures.push({ name: pdfs[i].name, reason })
         results[i] = null
       }
       done++
@@ -109,6 +118,10 @@ export async function parseFolder(
     const parsed = results[i]
     if (!parsed || !parsed.length) {
       skipped++
+      // 解析过程没抛错、但一页文字都没抽到 —— 多半是扫描件
+      if (parsed && !parsed.length && !failures.some((x) => x.name === pdfs[i].name)) {
+        failures.push({ name: pdfs[i].name, reason: '没有文字层（可能是扫描件，需先做 OCR）' })
+      }
       continue
     }
     const b = books.length
@@ -118,7 +131,7 @@ export async function parseFolder(
   }
 
   return {
-    lib: { name: '', books, pages, skipped, total: pdfs.length },
+    lib: { name: '', books, pages, skipped, total: pdfs.length, failed: failures },
     fileMap,
   }
 }

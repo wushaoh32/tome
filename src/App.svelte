@@ -19,6 +19,7 @@
   import Dashboard from './lib/components/Dashboard.svelte'
   import Dictation from './lib/components/Dictation.svelte'
   import TermGraph from './lib/components/TermGraph.svelte'
+  import FailedList from './lib/components/FailedList.svelte'
 
   import { app } from './lib/state.svelte'
   import { getPdfjs } from './lib/pdfjs'
@@ -251,6 +252,12 @@
 {#if app.modal === 'dictation'}
   <Modal title="默写 — 补全术语" onclose={() => (app.modal = 'none')}>
     <Dictation />
+  </Modal>
+{/if}
+
+{#if app.modal === 'failed'}
+  <Modal title="未进入索引的文件" onclose={() => (app.modal = 'none')}>
+    <FailedList />
   </Modal>
 {/if}
 

@@ -52,8 +52,12 @@
             </li>
           {/each}
         </ul>
-        {#if app.lib.skipped > 0}
-          <div class="note">{app.lib.skipped} 个文件无文字层，已跳过</div>
+        {#if (app.lib.failed?.length ?? 0) > 0}
+          <button class="note warn" onclick={() => (app.modal = 'failed')}>
+            {app.lib.failed!.length} 个文件没进索引 · 看是哪些 →
+          </button>
+        {:else if app.lib.skipped > 0}
+          <div class="note">{app.lib.skipped} 个文件未解析</div>
         {/if}
         <button class="link" onclick={() => { app.clearLibrary(); refreshRecent() }}>换一个文件夹</button>
       </div>
@@ -228,10 +232,22 @@
     opacity: 0.9;
   }
   .note {
-    padding: 5px 16px 2px;
+    display: block;
+    width: calc(100% - 32px);
+    margin: 5px 16px 2px;
+    padding: 0;
+    text-align: left;
     font-size: 10.5px;
     color: var(--fg-faint);
     line-height: 1.7;
+  }
+  .note.warn {
+    color: var(--zhu);
+    opacity: 0.85;
+  }
+  .note.warn:hover {
+    opacity: 1;
+    text-decoration: underline;
   }
   .link {
     display: block;

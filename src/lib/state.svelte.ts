@@ -5,7 +5,7 @@ import { loadExcerpts, pushQuery } from './storage'
 import { extractTerms, type TermDef } from './terms'
 import { findCacheByName } from './cache'
 
-type ModalKind = 'none' | 'excerpt' | 'compare' | 'help' | 'about' | 'graph' | 'lenses' | 'palette' | 'terms' | 'dups' | 'export' | 'cards' | 'quiz' | 'stats' | 'dictation' | 'termgraph'
+type ModalKind = 'none' | 'excerpt' | 'compare' | 'help' | 'about' | 'graph' | 'lenses' | 'palette' | 'terms' | 'dups' | 'export' | 'cards' | 'quiz' | 'stats' | 'dictation' | 'termgraph' | 'failed'
 
 class AppState {
   lib = $state<Library | null>(null)
