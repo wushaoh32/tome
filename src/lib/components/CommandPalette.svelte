@@ -22,6 +22,7 @@
     { label: '抽认卡（背术语，间隔重复）', hint: '学习', run: () => (app.modal = 'cards') },
     { label: '术语表（自动提取定义）', hint: '视图', run: () => (app.modal = 'terms') },
     { label: '术语谱系（先学哪个）', hint: '视图', run: () => (app.modal = 'termgraph') },
+    { label: '同词异解（各家定义对比）', hint: '视图', run: () => (app.modal = 'variants') },
     { label: '重文检测（跨书重复段落）', hint: '视图', run: () => (app.modal = 'dups') },
     { label: '并排对照', hint: '视图', run: () => (app.modal = 'compare') },
     { label: '导出文本（单本 / 全库）', hint: '编辑', run: () => (app.modal = 'export') },

@@ -20,6 +20,7 @@
   import Dictation from './lib/components/Dictation.svelte'
   import TermGraph from './lib/components/TermGraph.svelte'
   import FailedList from './lib/components/FailedList.svelte'
+  import TermVariants from './lib/components/TermVariants.svelte'
 
   import { app } from './lib/state.svelte'
   import { getPdfjs } from './lib/pdfjs'
@@ -252,6 +253,12 @@
 {#if app.modal === 'dictation'}
   <Modal title="默写 — 补全术语" onclose={() => (app.modal = 'none')}>
     <Dictation />
+  </Modal>
+{/if}
+
+{#if app.modal === 'variants'}
+  <Modal title="同词异解 — 各家怎么讲" wide onclose={() => (app.modal = 'none')}>
+    <TermVariants />
   </Modal>
 {/if}
 

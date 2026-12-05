@@ -84,6 +84,15 @@
           <span class="st">看</span>
         </button>
 
+        <button class="step sub" onclick={() => (app.modal = 'variants')}>
+          <span class="idx">＋</span>
+          <span class="body">
+            <span class="t">同词异解</span>
+            <span class="d">各家对同一个词怎么讲</span>
+          </span>
+          <span class="st">比</span>
+        </button>
+
         <button class="step" onclick={() => (app.modal = 'cards')}>
           <span class="idx">2</span>
           <span class="body">
