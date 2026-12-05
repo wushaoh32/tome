@@ -21,6 +21,7 @@
   import TermGraph from './lib/components/TermGraph.svelte'
   import FailedList from './lib/components/FailedList.svelte'
   import TermVariants from './lib/components/TermVariants.svelte'
+  import Distribution from './lib/components/Distribution.svelte'
 
   import { app } from './lib/state.svelte'
   import { getPdfjs } from './lib/pdfjs'
@@ -173,13 +174,14 @@
     <main>
       <SearchBar />
       <div class="list">
+        <Distribution />
         {#if !app.query}
           <div class="empty">输入关键词开始检索</div>
         {:else if !app.hits.length}
           <div class="empty">没有找到匹配的内容</div>
         {:else}
-          {#each app.hits.slice(0, LIMIT) as h (h.b + ':' + h.p)}
-            <ResultItem hit={h} />
+          {#each app.hits.slice(0, LIMIT) as h, i (h.b + ':' + h.p)}
+            <ResultItem hit={h} index={i} />
           {/each}
           {#if app.hits.length > LIMIT}
             <div class="more">…还有 {app.hits.length - LIMIT} 页，请加长关键词缩小范围</div>

@@ -2,11 +2,11 @@
   import { tick } from 'svelte'
   import { app } from '../state.svelte'
   import type { Hit } from '../types'
-  import { snippet, splitHighlight } from '../text'
+  import { snippet, splitHighlight, buildFrags } from '../text'
   import { toggleExcerpt } from '../storage'
   import { getDocumentOptions, getPdfjs } from '../pdfjs'
 
-  let { hit }: { hit: Hit } = $props()
+  let { hit, index = 0 }: { hit: Hit; index?: number } = $props()
 
   let open = $state(false)
   let fullEl = $state<HTMLElement | null>(null)
@@ -32,6 +32,13 @@
   const shownText = $derived(showAll ? hit.t : focus.text)
   const segs = $derived(splitHighlight(shownText, app.terms))
   const snipSegs = $derived(splitHighlight(snippet(hit.t, hit.pos), app.terms))
+
+  /** 折叠态：把这一页里各处命中的上下文都列出来 */
+  const frags = $derived(buildFrags(hit.t, app.terms, 3))
+  const fragSegs = $derived(
+    frags.map((f) => ({ ...f, segs: splitHighlight(f.text, app.terms) })),
+  )
+  const hiddenFragCount = $derived(hit.n - frags.reduce((s2, f) => s2 + f.n, 0))
   const isPinned = $derived(app.isPinned(hit))
 
   $effect(() => {
@@ -137,7 +144,7 @@
   }
 </script>
 
-<article class="hit" class:pinned={isPinned}>
+<article class="hit" class:pinned={isPinned} style="animation-delay:{Math.min(index, 12) * 28}ms">
   <div class="meta">
     <span class="bk" title={bookName}>{bookName}</span>
     <span class="pg">第 {hit.p} 页</span>
@@ -155,7 +162,19 @@
   </div>
 
   <div class="snip" role="button" tabindex="0" onclick={toggleOpen} onkeydown={(e) => e.key === 'Enter' && toggleOpen()}>
-    {#each snipSegs as s}{#if s.hit}<mark>{s.text}</mark>{:else}{s.text}{/if}{/each}
+    {#if frags.length > 1}
+      {#each fragSegs as f, fi (f.pos)}
+        <span class="frag" class:first={fi === 0}>
+          {#if fi > 0}<span class="fn">{fi + 1}</span>{/if}
+          {#each f.segs as s}{#if s.hit}<mark>{s.text}</mark>{:else}{s.text}{/if}{/each}
+        </span>
+      {/each}
+      {#if hiddenFragCount > 0}
+        <span class="morec">另有 {hiddenFragCount} 处，展开看全页</span>
+      {/if}
+    {:else}
+      {#each snipSegs as s}{#if s.hit}<mark>{s.text}</mark>{:else}{s.text}{/if}{/each}
+    {/if}
   </div>
 
   {#if open}
@@ -180,12 +199,20 @@
 <style>
   .hit {
     position: relative;
+    animation: hitIn 0.32s ease-out both;
     margin: 0 14px 4px;
     padding: 15px 16px 15px 20px;
     border-radius: var(--radius);
     border: 1px solid transparent;
     transition: background 0.14s, border-color 0.14s;
   }
+  @keyframes hitIn {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
+    }
+  }
+
   /* 书脊线：一条极淡的竖线，像翻开的一页 */
   .hit::before {
     content: '';
@@ -262,6 +289,32 @@
   }
   .act.pin {
     color: var(--zhu);
+  }
+  .frag {
+    display: block;
+    position: relative;
+    padding-left: 0;
+  }
+  /* 第二片起换行并加序号，让人看清「这页从几个地方讲到它」 */
+  .frag:not(.first) {
+    margin-top: 5px;
+    padding-left: 18px;
+  }
+  .fn {
+    position: absolute;
+    left: 0;
+    top: 2px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--zhu);
+    opacity: 0.7;
+  }
+  .morec {
+    display: inline-block;
+    margin-top: 5px;
+    font-family: var(--font-ui);
+    font-size: 10.5px;
+    color: var(--fg-faint);
   }
   .snip {
     font-family: var(--font-doc);

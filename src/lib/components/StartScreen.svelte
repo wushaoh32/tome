@@ -99,6 +99,23 @@
       0 0 0 4px rgba(194, 90, 72, 0.05);
   }
 
+  /* 朱印盖下的那一下：大了再收，略带回弹 */
+  @keyframes stamp {
+    0% {
+      transform: rotate(-3deg) scale(2.6);
+      opacity: 0;
+      filter: blur(3px);
+    }
+    55% {
+      opacity: 1;
+      filter: blur(0);
+    }
+    100% {
+      transform: rotate(-3deg) scale(1);
+      opacity: 1;
+    }
+  }
+
   h1 {
     font-family: var(--font-doc);
     font-size: 36px;
@@ -107,6 +124,7 @@
     margin: 0 0 12px;
     color: var(--fg);
     text-indent: 0.2em;
+    animation: rise 0.5s 0.18s ease-out both;
   }
   .sub {
     font-family: var(--font-doc);
@@ -114,6 +132,13 @@
     color: var(--fg-faint);
     letter-spacing: 0.08em;
     margin: 0 0 22px;
+    animation: rise 0.5s 0.26s ease-out both;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
   }
   /* 三步说明：把「这工具怎么用」讲清楚，而不是给一句抽象标语 */
   .steps {
@@ -160,6 +185,7 @@
     letter-spacing: 0.06em;
     transition: 0.16s;
     background: rgba(209, 85, 63, 0.06);
+    animation: rise 0.5s 0.34s ease-out both;
   }
   .pick:hover {
     background: var(--zhu);

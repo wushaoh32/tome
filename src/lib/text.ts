@@ -94,3 +94,59 @@ export function snippet(text: string, pos: number, before = 45, after = 110): st
   const e = Math.min(text.length, pos + after)
   return (s > 0 ? '…' : '') + text.slice(s, e).replace(/\s*\n\s*/g, ' ') + (e < text.length ? '…' : '')
 }
+
+/* ---------- 一页多处命中：把散落各处的上下文都取出来 ---------- */
+
+export interface Frag {
+  /** 首个命中在本页文本中的位置 */
+  pos: number
+  /** 这一段上下文（已去掉换行） */
+  text: string
+  /** 这一片里出现了几次 */
+  n: number
+}
+
+/**
+ * 一页里同一个词可能出现好几次，分散在不同段落。
+ * 只展示第一处的上下文，等于把其余几处的语境全丢了 ——
+ * 而这页到底从哪些角度讲这个字，恰恰要靠那几段才看得出来。
+ *
+ * 做法：找出所有出现位置 → 取上下文 → 相邻重叠的合并 → 最多留 limit 片。
+ */
+export function buildFrags(text: string, terms: string[], limit = 3, ctx = 48): Frag[] {
+  if (!text || !terms.length) return []
+
+  const positions: number[] = []
+  for (const t of terms) {
+    if (!t) continue
+    let i = text.indexOf(t)
+    while (i >= 0) {
+      positions.push(i)
+      i = text.indexOf(t, i + Math.max(1, t.length))
+    }
+  }
+  if (!positions.length) return []
+
+  positions.sort((a, b) => a - b)
+
+  const spans: Array<{ start: number; end: number; pos: number; n: number }> = []
+  for (const p of positions) {
+    const start = Math.max(0, p - ctx)
+    const end = Math.min(text.length, p + ctx * 1.8)
+    const last = spans[spans.length - 1]
+    // 与前一片重叠就并进去，避免出现两段几乎一样的文字
+    if (last && start < last.end) {
+      last.end = Math.max(last.end, end)
+      last.n++
+    } else {
+      if (spans.length >= limit) break
+      spans.push({ start, end, pos: p, n: 1 })
+    }
+  }
+
+  return spans.map((s) => ({
+    pos: s.pos,
+    n: s.n,
+    text: text.slice(s.start, s.end).replace(/\s*\n\s*/g, ' ').trim(),
+  }))
+}
