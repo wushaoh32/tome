@@ -17,6 +17,8 @@
   import Quiz from './lib/components/Quiz.svelte'
   import WordPop from './lib/components/WordPop.svelte'
   import Dashboard from './lib/components/Dashboard.svelte'
+  import Dictation from './lib/components/Dictation.svelte'
+  import TermGraph from './lib/components/TermGraph.svelte'
 
   import { app } from './lib/state.svelte'
   import { getPdfjs } from './lib/pdfjs'
@@ -128,9 +130,16 @@
     const anchor = sel.anchorNode as HTMLElement | null
     const holder = anchor?.nodeType === 1 ? anchor : anchor?.parentElement
     if (!holder || !holder.closest('.full')) return
+    const card = holder.closest('.hit') as HTMLElement | null
     const rect = sel.getRangeAt(0).getBoundingClientRect()
     app.ensureTermIndex()   // 首次会扫一遍全书，之后走缓存
-    app.sel = { text, x: rect.left, y: rect.bottom }
+    app.sel = {
+      text,
+      x: rect.left,
+      y: rect.bottom,
+      b: card ? Number(card.dataset.b) : -1,
+      p: card ? Number(card.dataset.p) : -1,
+    }
   }
 
   function onMouseDown(e: MouseEvent) {
@@ -239,6 +248,18 @@
   </Modal>
 {/if}
 
+{#if app.modal === 'dictation'}
+  <Modal title="默写 — 补全术语" onclose={() => (app.modal = 'none')}>
+    <Dictation />
+  </Modal>
+{/if}
+
+{#if app.modal === 'termgraph'}
+  <Modal title="术语谱系 — 先学哪个" wide onclose={() => (app.modal = 'none')}>
+    <TermGraph />
+  </Modal>
+{/if}
+
 {#if app.modal === 'help'}
   <Modal title="语法与快捷键" onclose={() => (app.modal = 'none')}>
     <div class="help">
@@ -307,6 +328,12 @@
     flex: 1;
     overflow: auto;
     padding-bottom: 60px;
+  }
+  /* 正文限宽：一行太长眼睛跑得累，阅读工具必须收窄 */
+  .list :global(.hit) {
+    max-width: var(--read-w);
+    margin-left: auto;
+    margin-right: auto;
   }
   .empty {
     padding: 70px 24px;

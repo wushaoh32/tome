@@ -5,7 +5,7 @@ import { loadExcerpts, pushQuery } from './storage'
 import { extractTerms, type TermDef } from './terms'
 import { findCacheByName } from './cache'
 
-type ModalKind = 'none' | 'excerpt' | 'compare' | 'help' | 'about' | 'graph' | 'lenses' | 'palette' | 'terms' | 'dups' | 'export' | 'cards' | 'quiz' | 'stats'
+type ModalKind = 'none' | 'excerpt' | 'compare' | 'help' | 'about' | 'graph' | 'lenses' | 'palette' | 'terms' | 'dups' | 'export' | 'cards' | 'quiz' | 'stats' | 'dictation' | 'termgraph'
 
 class AppState {
   lib = $state<Library | null>(null)
@@ -27,7 +27,7 @@ class AppState {
   pinned = $state<Hit[]>([])
   toast = $state('')
   /** 划词浮层：选中的词与屏幕坐标 */
-  sel = $state<{ text: string; x: number; y: number } | null>(null)
+  sel = $state<{ text: string; x: number; y: number; b: number; p: number } | null>(null)
   /** 术语索引（懒加载，用于划词即查） */
   termIndex = $state<Map<string, TermDef> | null>(null)
   private toastTimer: ReturnType<typeof setTimeout> | null = null

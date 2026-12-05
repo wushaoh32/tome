@@ -1,5 +1,7 @@
 <script lang="ts">
   import { app } from '../state.svelte'
+  import { buildReport } from '../report'
+  import { downloadText } from '../storage'
 
   let qEl = $state<HTMLInputElement | null>(null)
   let showHist = $state(false)
@@ -25,6 +27,15 @@
     app.runSearch()
     showHist = false
     qEl?.focus()
+  }
+
+  /** 把这次检索导出成可直接用的写作素材 */
+  function exportReport() {
+    if (!app.lib || !app.hits.length) return
+    const md = buildReport(app.lib, app.query, app.hits, app.terms)
+    const safe = app.query.replace(/[\\/:*?"<>|]/g, '_').slice(0, 40)
+    downloadText(`检索报告_${safe}.md`, md)
+    app.showToast('已导出：' + app.hits.length + ' 页命中，带书名与页码')
   }
 </script>
 
@@ -67,8 +78,13 @@
       {#if app.pinned.length >= 2}
         · <button class="lnk" onclick={() => (app.modal = 'compare')}>并排对照</button>
       {/if}
+      · <button class="lnk exp" onclick={exportReport} title="整理成带出处的 Markdown，写论文时直接用">导出报告</button>
     {:else if app.lib}
-      <span class="dim">空格 = 同时包含 · 引号"短语" · -词 排除 · 书:名 限定</span>
+      <span class="dim">试试搜</span>
+      {#each ['用神', '相神', '格局', '调候'] as w (w)}
+        <button class="try" onclick={() => { app.query = w; app.runSearch() }}>{w}</button>
+      {/each}
+      <span class="dim sep2">空格=同时包含 · 引号"短语" · -词 排除 · 书:名 限定</span>
     {/if}
   </div>
 
@@ -100,8 +116,14 @@
     top: 0;
     z-index: 20;
     background: var(--bg);
-    padding: 16px 24px 10px;
+    padding: 16px 24px 12px;
     border-bottom: 1px solid var(--line-soft);
+  }
+  /* 内部元素与结果列表对齐在同一列宽上 */
+  .bar > * {
+    max-width: var(--read-w);
+    margin-left: auto;
+    margin-right: auto;
   }
   .inputwrap {
     position: relative;
@@ -115,7 +137,8 @@
     transition: border-color 0.15s;
   }
   .inputwrap:focus-within {
-    border-color: var(--fg-dim);
+    border-color: var(--zhu-dim);
+    box-shadow: 0 0 0 3px var(--zhu-glow);
   }
   .mag {
     width: 14px;
@@ -129,8 +152,8 @@
   input {
     flex: 1;
     min-width: 0;
-    padding: 9px 0;
-    font-size: 14px;
+    padding: 12px 0;
+    font-size: 15px;
     font-family: var(--font-doc);
     color: var(--fg);
   }
@@ -180,16 +203,42 @@
     min-height: 17px;
   }
   .stat b {
-    color: var(--fg-dim);
+    color: var(--zhu);
     font-weight: 600;
     font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.02em;
   }
   .dim {
     color: var(--fg-faint);
   }
+  .sep2 {
+    margin-left: 10px;
+    opacity: 0.75;
+  }
+  /* 示例词：空状态里给一个可以直接点的起点 */
+  .try {
+    margin: 0 6px 0 4px;
+    padding: 1px 7px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    font-size: 11px;
+    font-family: var(--font-doc);
+    color: var(--fg-dim);
+    transition: 0.12s;
+  }
+  .try:hover {
+    border-color: var(--zhu-dim);
+    color: var(--zhu);
+    background: rgba(194, 90, 72, 0.07);
+  }
+  .exp {
+    font-weight: 600;
+  }
   .lnk {
-    color: var(--accent-dim);
+    color: var(--zhu);
     font-size: 11.5px;
+    opacity: 0.9;
   }
   .lnk:hover {
     text-decoration: underline;
@@ -201,8 +250,8 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    height: 17px;
-    font-size: 11px;
+    height: 19px;
+    font-size: 10.5px;
   }
   .dist .nm {
     width: 168px;
@@ -214,8 +263,8 @@
   }
   .track {
     flex: 1;
-    max-width: 320px;
-    height: 3px;
+    max-width: 280px;
+    height: 2px;
     background: var(--line-soft);
     border-radius: 2px;
     overflow: hidden;
@@ -223,7 +272,7 @@
   .track i {
     display: block;
     height: 100%;
-    background: var(--fg-dim);
+    background: linear-gradient(90deg, var(--zhu-dim), var(--zhu));
     border-radius: 2px;
   }
   .dist .num {

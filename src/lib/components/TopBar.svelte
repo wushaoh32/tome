@@ -52,7 +52,7 @@
     padding: 0 16px 0 14px;
     background: var(--bg-2);
     border-bottom: 1px solid var(--line);
-    box-shadow: 0 1px 0 rgba(205, 174, 116, 0.12);
+    box-shadow: 0 1px 0 rgba(209, 85, 63, 0.1);
     user-select: none;
   }
   .brand {
@@ -68,13 +68,13 @@
     height: 28px;
     display: grid;
     place-items: center;
-    border: 1.5px solid var(--accent-dim);
+    border: 2px solid var(--zhu);
     border-radius: 4px;
     font-family: var(--font-doc);
     font-size: 16px;
     font-weight: 600;
-    color: var(--accent);
-    background: linear-gradient(180deg, rgba(205, 174, 116, 0.08), transparent);
+    color: var(--zhu);
+    background: rgba(209, 85, 63, 0.07);
   }
   .titles {
     display: flex;

@@ -29,6 +29,29 @@
     app.runSearch()
   }
 
+  /** 拼成可直接粘进论文的引用格式 */
+  function citation(): string {
+    if (!app.sel) return ''
+    const bk = app.sel.b >= 0 ? app.lib?.books[app.sel.b]?.name ?? '' : ''
+    const pg = app.sel.p >= 0 ? app.sel.p : 0
+    const src = bk ? `《${bk}》第 ${pg} 页` : ''
+    const body = app.sel.text
+    return src ? `${src}：“${body}”` : `“${body}”`
+  }
+
+  async function copyCite() {
+    const text = citation()
+    if (!text) return
+    try {
+      await navigator.clipboard.writeText(text)
+      app.showToast('已复制：' + text.slice(0, 40) + (text.length > 40 ? '…' : ''))
+    } catch {
+      // 剪贴板被拒（非 https 或未授权），退回到选中文本让人手动复制
+      app.showToast('浏览器不允许直接写剪贴板，已把引用放到下面，请手动复制：' + text)
+    }
+    app.sel = null
+  }
+
   function speakIt() {
     if (!app.sel) return
     const t = app.sel.text
@@ -52,6 +75,10 @@
       <span class="n">全书 {count} 处</span>
     </div>
 
+    {#if app.sel.b >= 0 && app.lib}
+      <div class="src">《{app.lib.books[app.sel.b]?.name}》第 {app.sel.p} 页</div>
+    {/if}
+
     {#if info.entry}
       <div class="def">
         {#if !info.isDef}<em>{info.entry.term}</em> · {/if}{info.entry.def}
@@ -61,6 +88,7 @@
     {/if}
 
     <div class="acts">
+      <button class="cite" onclick={copyCite}>复制引用</button>
       <button onclick={searchIt}>全书查阅</button>
       <button onclick={speakIt}>读一遍</button>
       <button class="close" onclick={() => (app.sel = null)}>✕</button>
@@ -72,7 +100,7 @@
   .pop {
     position: fixed;
     z-index: 600;
-    width: 288px;
+    width: 306px;
     background: var(--bg-3);
     border: 1px solid rgba(205, 174, 116, 0.35);
     border-radius: 7px;
@@ -122,6 +150,16 @@
   .def em {
     font-style: normal;
     color: var(--accent-dim);
+  }
+  .cite {
+    color: var(--zhu) !important;
+    border-bottom-color: var(--zhu-dim) !important;
+  }
+  .src {
+    font-size: 10px;
+    color: var(--fg-faint);
+    font-family: var(--font-mono);
+    margin: -2px 0 6px;
   }
   .acts {
     display: flex;

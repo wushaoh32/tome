@@ -1,51 +1,76 @@
+/**
+ * 墨 · 纸 · 朱
+ * 底色取墨，字取宣纸，重点用朱砂 —— 古人读书以朱笔圈点，界面沿用这套语言。
+ * 朱砂只出现在该被看见的地方：标识、主按钮、命中数、活跃状态。
+ */
+/**
+ * 墨 · 纸 · 朱
+ *
+ * 三条从深色模式实践中查来的硬规则：
+ *   1) 深色下不用阴影表达层次 —— 用更浅的表面色 + 边框
+ *   2) 强调色必须降饱和 —— 高饱和在暗底上会「抖动」
+ *   3) 表面色阶梯要拉开 —— 层级靠色差，不靠投影
+ */
 :root {
-  /* 暖墨底色 —— 纸墨的感觉，不是冷灰的编辑器 */
-  --bg: #1c1a17;
-  --bg-2: #26231f;
-  --bg-3: #302d28;
-  --bg-hover: #302d28;
-  --fg: #ded8cb;
-  --fg-dim: #aca596;
-  --fg-faint: #837c6e;
-  --line: #423d34;
-  --line-soft: #322e28;
-  --accent: #d7b98a;
-  --accent-dim: #c9a961;
-  --mark-bg: #cdae74;
-  --mark-fg: #1b1a17;
-  --mark-cur: #e8a33d;
-  --sel-bg: #3a3125;
-  --warn-bg: #33291a;
-  --warn-fg: #d7b98a;
-  --warn-line: #7a5f2d;
+  --bg: #191817;
+  --bg-2: #221f1c;        /* 纸面：比底明显亮一档 */
+  --bg-3: #2c2925;        /* 卡片：再亮一档 */
+  --bg-hover: #322f2a;
+  --fg: #d6d0c2;          /* 宣纸，比纯白柔，暗底不渗色 */
+  --fg-dim: #a8a196;
+  --fg-faint: #7f786d;
+  --line: #3a352e;
+  --line-soft: #2e2a25;
 
-  --topbar-h: 52px;
-  --sidebar-w: 248px;
+  /* 朱砂降饱和：从 #d1553f 收到陶土红，暗底不刺眼 */
+  --zhu: #c25a48;
+  --zhu-dim: #9d4437;
+  --zhu-glow: rgba(194, 90, 72, 0.16);
+  --jin: #d8b878;
+  --qing: #7d9ab0;
+
+  /* 命中高亮取 Readwise 的路子：暖黄，像纸上荧光笔 */
+  --mark-bg: #e3c07a;
+  --mark-fg: #1a1610;
+  --mark-cur: #eda83f;
+  --sel-bg: #3a2d25;
+  --warn-bg: #33251e;
+  --warn-fg: #d9a687;
+  --warn-line: #74452f;
+
+  --topbar-h: 54px;
+  --sidebar-w: 252px;
+  --read-w: 860px;        /* 正文阅读宽度上限 */
   --font-ui: -apple-system, 'Segoe UI', 'Microsoft YaHei', system-ui, sans-serif;
   --font-doc: 'Songti SC', 'SimSun', 'Times New Roman', serif;
   --font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --radius: 7px;
 }
 
 :root.light {
-  /* 宣纸底色 */
-  --bg: #faf7f0;
-  --bg-2: #f3efe4;
-  --bg-3: #e9e3d4;
-  --bg-hover: #ebe5d6;
-  --fg: #2a2620;
-  --fg-dim: #6a6357;
-  --fg-faint: #9c9587;
-  --line: #ddd6c5;
-  --line-soft: #e8e2d3;
-  --accent: #6b4f24;
-  --accent-dim: #8a6a2f;
-  --mark-bg: #f0d69a;
-  --mark-fg: #2a2620;
-  --mark-cur: #e8a33d;
-  --sel-bg: #efe3c9;
-  --warn-bg: #fbf3df;
-  --warn-fg: #6b4f24;
-  --warn-line: #d9b969;
+  --bg: #f7f3ea;
+  --bg-2: #fffdf8;
+  --bg-3: #ffffff;
+  --bg-hover: #f2ece0;
+  --fg: #2b251d;
+  --fg-dim: #6b6357;
+  --fg-faint: #9e9688;
+  --line: #e0d7c6;
+  --line-soft: #eee8da;
+
+  --zhu: #ad4a37;
+  --zhu-dim: #8e3a2a;
+  --zhu-glow: rgba(173, 74, 55, 0.1);
+  --jin: #a8863c;
+  --qing: #527a94;
+
+  --mark-bg: #f4d99c;
+  --mark-fg: #2b251d;
+  --mark-cur: #eda83f;
+  --sel-bg: #f5e7d3;
+  --warn-bg: #fcf3e9;
+  --warn-fg: #8a4c30;
+  --warn-line: #dbab7c;
 }
 
 * {
@@ -56,6 +81,22 @@ html,
 body {
   height: 100%;
   margin: 0;
+}
+
+/* 极淡的噪点纹理：纯色底在暗环境下会显得像塑料，
+   加一层几乎看不见的颗粒，质感立刻不一样。 */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.022;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+:root.light body::after {
+  opacity: 0.035;
 }
 
 body {
@@ -107,13 +148,13 @@ mark.cur {
   height: 10px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #4a4a4a;
+  background: #46403a;
   border-radius: 5px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #5f5f5f;
+  background: #5a534a;
   background-clip: padding-box;
 }
 ::-webkit-scrollbar-track {

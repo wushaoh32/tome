@@ -18,7 +18,19 @@
   let ready = $state(false)
 
   const bookName = $derived(app.lib?.books[hit.b]?.name ?? '')
-  const segs = $derived(splitHighlight(hit.t, app.terms))
+  let showAll = $state(false)
+
+  /** 展开时聚焦命中处：只显示命中前后一段，避免每次从头读到尾 */
+  const focus = $derived.by(() => {
+    const t = hit.t
+    if (t.length <= 700) return { text: t, trimmedHead: false, trimmedTail: false }
+    const start = Math.max(0, hit.pos - 300)
+    const end = Math.min(t.length, hit.pos + 460)
+    return { text: t.slice(start, end), trimmedHead: start > 0, trimmedTail: end < t.length }
+  })
+
+  const shownText = $derived(showAll ? hit.t : focus.text)
+  const segs = $derived(splitHighlight(shownText, app.terms))
   const snipSegs = $derived(splitHighlight(snippet(hit.t, hit.pos), app.terms))
   const isPinned = $derived(app.isPinned(hit))
 
@@ -129,7 +141,7 @@
   <div class="meta">
     <span class="bk" title={bookName}>{bookName}</span>
     <span class="pg">第 {hit.p} 页</span>
-    <span class="cnt">本页 {hit.n} 处</span>
+    <span class="cnt">{hit.n} 处</span>
     <span class="acts">
       <button class="act" class:on={starred} title="摘录这一处" onclick={onStar}>{starred ? '★' : '☆'}</button>
       <button class="act" title="朗读这一处" onclick={onSpeak}>读</button>
@@ -167,23 +179,44 @@
 
 <style>
   .hit {
-    padding: 13px 24px 13px 26px;
-    border-bottom: 1px solid var(--line-soft);
-    border-left: 2px solid transparent;
+    position: relative;
+    margin: 0 14px 4px;
+    padding: 15px 16px 15px 20px;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    transition: background 0.14s, border-color 0.14s;
+  }
+  /* 书脊线：一条极淡的竖线，像翻开的一页 */
+  .hit::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 14px;
+    bottom: 14px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--line);
+    transition: background 0.14s;
+  }
+  .hit:hover::before {
+    background: var(--zhu-dim);
   }
   .hit:hover {
     background: var(--bg-2);
+    border-color: var(--line);
   }
   .hit.pinned {
-    border-left-color: var(--mark-bg);
+    border-color: var(--zhu-dim);
+    background: rgba(209, 85, 63, 0.05);
   }
   .meta {
     display: flex;
     align-items: baseline;
     gap: 10px;
-    font-size: 11.5px;
+    font-size: 11px;
     color: var(--fg-faint);
-    margin-bottom: 5px;
+    margin-bottom: 7px;
+    letter-spacing: 0.02em;
   }
   .bk {
     color: var(--fg-dim);
@@ -199,8 +232,13 @@
     color: var(--fg-dim);
     cursor: default;
   }
+  /* 命中数是排序依据，给足视觉重量 */
   .cnt {
-    color: var(--fg-faint);
+    color: var(--zhu);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
   }
   .acts {
     margin-left: auto;
@@ -220,20 +258,34 @@
     color: var(--fg);
   }
   .act.on {
-    color: var(--mark-bg);
+    color: var(--zhu);
   }
   .act.pin {
-    color: var(--mark-bg);
+    color: var(--zhu);
   }
   .snip {
     font-family: var(--font-doc);
-    font-size: 14.5px;
-    line-height: 1.85;
+    font-size: 15.5px;
+    line-height: 1.95;
     color: var(--fg);
     cursor: pointer;
   }
   .snip:hover {
     color: var(--accent);
+  }
+  .more {
+    display: block;
+    width: 100%;
+    margin: 2px 0 4px;
+    padding: 4px;
+    font-size: 10.5px;
+    color: var(--fg-faint);
+    border-radius: 3px;
+    text-align: center;
+  }
+  .more:hover {
+    color: var(--zhu);
+    background: var(--bg-3);
   }
   .full {
     margin: 10px 0 0;

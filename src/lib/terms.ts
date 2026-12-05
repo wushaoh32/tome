@@ -75,3 +75,44 @@ export function extractTerms(lib: Library, limit = 120): TermDef[] {
 
   return [...found.values()].sort((a, b) => b.count - a.count || a.term.localeCompare(b.term, 'zh')).slice(0, limit)
 }
+
+/**
+ * 取某术语在原文里的用例句。
+ * 卡片背面只有释义时，人知道它「是什么」，但不知道「怎么用」。
+ * 从书中挑两句含该词、长度适中的句子，作为用法样例。
+ */
+export function findExamples(lib: Library, term: string, limit = 2): string[] {
+  const out: string[] = []
+  if (term.length < 2) return out
+
+  for (const pg of lib.pages) {
+    let i = pg.t.indexOf(term)
+    while (i >= 0) {
+      // 向前找句子的起点（句号 / 换行）
+      let start = 0
+      for (let k = i - 1; k >= Math.max(0, i - 120); k--) {
+        if (pg.t[k] === '。' || pg.t[k] === '\n' || pg.t[k] === '；') {
+          start = k + 1
+          break
+        }
+      }
+      // 向后找句子的终点
+      let end = pg.t.length
+      for (let k = i; k < Math.min(pg.t.length, i + 120); k++) {
+        if (pg.t[k] === '。' || pg.t[k] === '\n' || pg.t[k] === '；') {
+          end = k + 1
+          break
+        }
+      }
+      let sent = pg.t.slice(start, end).replace(/\s+/g, '').trim()
+      // 太短没信息量，太长不适合放卡片
+      if (sent.length >= 8 && sent.length <= 76) {
+        if (!sent.endsWith('。')) sent += '。'
+        if (!out.includes(sent)) out.push(sent)
+      }
+      if (out.length >= limit) return out
+      i = pg.t.indexOf(term, i + term.length)
+    }
+  }
+  return out
+}

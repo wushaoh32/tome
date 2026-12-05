@@ -12,28 +12,39 @@
 </script>
 
 <div class="start">
-  <div class="card">
-    <h1>选一个书库开始</h1>
-    <p>指向一个存放 PDF 的文件夹，本机建索引，离线全文检索</p>
+  <div class="inner">
+    <div class="seal" aria-hidden="true">典</div>
+
+    <h1>典籍检索</h1>
+    <p class="sub">把一摞 PDF 变成能查、能背、能考的书库</p>
+
+    <div class="steps">
+      <span><em>1</em>选文件夹</span>
+      <i></i>
+      <span><em>2</em>搜一个词</span>
+      <i></i>
+      <span><em>3</em>把词背下来</span>
+    </div>
+
     <label class="pick">
-      选择文件夹
+      <span>选择书库文件夹</span>
       <input type="file" webkitdirectory multiple onchange={changed} />
     </label>
-    <div class="tip">不联网 · 不上传 · 解析结果缓存在本机</div>
+
+    <div class="tip">完全离线 · 不上传 · 索引存在本机</div>
 
     {#if recent.length}
       <div class="recent">
-        <div class="rh">最近打开</div>
-        {#each recent.slice(0, 5) as r (r.name)}
-          <button class="ri" onclick={() => app.openRecent(r.name)} title="点开（有缓存可直达）">
-            <span class="rn">{r.name}</span>
-            <span class="rm">
-              {#if r.books}{r.books} 个文件{/if}
-              {#if r.pages} · {r.pages} 页{/if}
+        <div class="rh"><span>最近</span><i></i></div>
+        {#each recent.slice(0, 4) as r (r.name)}
+          <button class="ri" onclick={() => app.openRecent(r.name)}>
+            <span class="rname">{r.name}</span>
+            <span class="rmeta">
+              {#if r.books}{r.books} 种{/if}{#if r.pages} · {r.pages} 页{/if}
             </span>
+            <span class="rgo">→</span>
           </button>
         {/each}
-        <div class="rn2">以前搜过的书库可以直接点开；没有缓存的，需用「选择文件夹」重新选中一次。</div>
       </div>
     {/if}
   </div>
@@ -44,93 +55,192 @@
     flex: 1;
     display: grid;
     place-items: center;
-    padding: 40px 24px;
+    padding: 32px 24px;
     overflow: auto;
+    position: relative;
   }
-  .card {
+  /* 背景一层极淡的朱砂光晕，让空白不空 */
+  .start::before {
+    content: '';
+    position: absolute;
+    top: 16%;
+    left: 50%;
+    width: 560px;
+    height: 420px;
+    transform: translateX(-50%);
+    background: radial-gradient(circle, var(--zhu-glow), transparent 68%);
+    pointer-events: none;
+  }
+  .inner {
+    position: relative;
+    width: min(460px, 100%);
     text-align: center;
-    width: min(520px, 100%);
+    padding-bottom: 16px;
   }
-  h1 {
-    font-size: 22px;
+
+  /* 朱印：整套视觉的落款 */
+  .seal {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 20px;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-doc);
+    font-size: 38px;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    margin: 0 0 8px;
+    color: var(--zhu);
+    border: 2px solid var(--zhu);
+    border-radius: 8px;
+    transform: rotate(-3deg);
+    /* 暗底不用投影表达厚度，靠内发光 + 描边 */
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.04),
+      inset 0 0 26px var(--zhu-glow),
+      0 0 0 4px rgba(194, 90, 72, 0.05);
   }
-  p {
-    color: var(--fg-dim);
-    font-size: 13px;
-    margin: 0 0 28px;
+
+  h1 {
+    font-family: var(--font-doc);
+    font-size: 36px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    margin: 0 0 12px;
+    color: var(--fg);
+    text-indent: 0.2em;
   }
+  .sub {
+    font-family: var(--font-doc);
+    font-size: 12.5px;
+    color: var(--fg-faint);
+    letter-spacing: 0.08em;
+    margin: 0 0 22px;
+  }
+  /* 三步说明：把「这工具怎么用」讲清楚，而不是给一句抽象标语 */
+  .steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 26px;
+    font-size: 11px;
+    color: var(--fg-faint);
+  }
+  .steps span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .steps em {
+    font-style: normal;
+    width: 14px;
+    height: 14px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    font-size: 8.5px;
+    font-family: var(--font-mono);
+    color: var(--fg-faint);
+  }
+  .steps i {
+    width: 14px;
+    height: 1px;
+    background: var(--line);
+  }
+
   .pick {
     display: inline-block;
-    padding: 10px 30px;
-    border: 1px solid var(--fg-dim);
+    padding: 11px 34px;
+    border: 1px solid var(--zhu-dim);
     border-radius: 6px;
     cursor: pointer;
-    font-size: 13px;
-    transition: 0.15s;
+    font-size: 13.5px;
+    color: var(--zhu);
+    letter-spacing: 0.06em;
+    transition: 0.16s;
+    background: rgba(209, 85, 63, 0.06);
   }
   .pick:hover {
-    background: var(--fg);
-    color: var(--bg);
-    border-color: var(--fg);
+    background: var(--zhu);
+    color: #fff;
+    border-color: var(--zhu);
   }
   .pick input {
     display: none;
   }
   .tip {
     margin-top: 14px;
-    font-size: 11.5px;
+    font-size: 11px;
     color: var(--fg-faint);
+    letter-spacing: 0.04em;
   }
+
   .recent {
-    margin-top: 44px;
+    margin-top: 46px;
     text-align: left;
   }
   .rh {
-    font-size: 11px;
-    letter-spacing: 0.08em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
     color: var(--fg-faint);
-    text-transform: uppercase;
-    margin-bottom: 8px;
+    font-family: var(--font-mono);
+  }
+  .rh i {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--line), transparent);
   }
   .ri {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 10px;
     width: 100%;
-    padding: 9px 8px;
-    margin: 0 -8px;
-    border-bottom: 1px solid var(--line-soft);
-    border-radius: 4px;
+    padding: 10px 12px;
+    margin-bottom: 4px;
+    border: 1px solid transparent;
+    border-radius: 6px;
     text-align: left;
-    cursor: pointer;
+    transition: 0.14s;
   }
   .ri:hover {
-    background: var(--bg-hover);
+    background: var(--bg-2);
+    border-color: var(--line);
   }
-  .ri:hover .rn {
-    color: var(--fg);
-  }
-  .rn {
+  .rname {
+    flex: 1;
+    min-width: 0;
     font-size: 12.5px;
     color: var(--fg-dim);
-    flex: 1;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .rm {
-    font-size: 11px;
+  .ri:hover .rname {
+    color: var(--fg);
+  }
+  .rmeta {
+    flex: none;
+    font-size: 10px;
     color: var(--fg-faint);
     font-family: var(--font-mono);
-    flex: none;
   }
-  .rn2 {
-    margin-top: 12px;
-    font-size: 11px;
+  .rgo {
+    flex: none;
+    width: 12px;
+    font-size: 12px;
     color: var(--fg-faint);
-    line-height: 1.8;
+    opacity: 0;
+    transform: translateX(-3px);
+    transition: 0.14s;
+  }
+  .ri:hover .rgo {
+    opacity: 1;
+    transform: none;
+    color: var(--zhu);
   }
 </style>

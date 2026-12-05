@@ -1,6 +1,6 @@
 <script lang="ts">
   import { app } from '../state.svelte'
-  import { extractTerms, type TermDef } from '../terms'
+  import { extractTerms, findExamples, type TermDef } from '../terms'
   import { buildQueue, loadStates, newState, review, saveStates, stats } from '../srs'
   import { sfx } from '../sound'
   import { logAnswer } from '../studyLog'
@@ -39,6 +39,7 @@
   let comboFlash = $state(0)
   let fx = $state<'' | 'good' | 'bad'>('')
   let levelFlash = $state(false)
+  let examples = $state<string[]>([])
 
   $effect(() => {
     const lib = app.lib
@@ -49,6 +50,18 @@
       queue = buildQueue(list.map((x) => x.term), states)
       busy = false
     }, 30)
+    return () => clearTimeout(t)
+  })
+
+  $effect(() => {
+    const c = current
+    if (!flipped || !c || !app.lib) {
+      examples = []
+      return
+    }
+    const t = setTimeout(() => {
+      examples = findExamples(app.lib!, c.term, 2)
+    }, 0)
     return () => clearTimeout(t)
   })
 
@@ -179,6 +192,14 @@
         <div class="corner">释</div>
         <div class="term small">{current.term}</div>
         <div class="def">{current.def}</div>
+        {#if examples.length}
+          <div class="usage">
+            <span class="ul">原文用例</span>
+            {#each examples as ex (ex)}
+              <p>{ex}</p>
+            {/each}
+          </div>
+        {/if}
         <div class="src">{current.book} · 第 {current.page} 页</div>
       </div>
     </div>
@@ -393,6 +414,24 @@
     line-height: 1.9;
     color: var(--fg);
     align-self: flex-start;
+  }
+  .usage {
+    align-self: stretch;
+    margin-top: 4px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+  }
+  .ul {
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    color: var(--fg-faint);
+  }
+  .usage p {
+    margin: 5px 0 0;
+    font-family: var(--font-doc);
+    font-size: 12px;
+    line-height: 1.75;
+    color: var(--fg-dim);
   }
   .src {
     margin-top: auto;
